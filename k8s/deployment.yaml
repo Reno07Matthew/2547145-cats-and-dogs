@@ -14,7 +14,7 @@ spec:
     spec:
       containers:
         - name: web
-          image: rrmmatt07/mca523-cats-dogs:1.2.1
+          image: rrmmatt07/2547145-cats-and-dogs:1.2.1
           imagePullPolicy: IfNotPresent
           ports: [{containerPort: 3000}]
           readinessProbe:
