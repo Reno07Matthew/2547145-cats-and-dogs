@@ -18,16 +18,14 @@ jobs:
     runs-on: ubuntu-latest
     permissions:
       contents: read
-      packages: write
+    services:
+      registry:
+        image: registry:2
+        ports: [5000:5000]
     env:
-      IMAGE: ghcr.io/reno07matthew/mca523-devops-cats-dogs
+      IMAGE: localhost:5000/cats-dogs
     steps:
       - uses: actions/checkout@v4
-      - uses: docker/login-action@v3
-        with:
-          registry: ghcr.io
-          username: ${{ github.actor }}
-          password: ${{ secrets.GITHUB_TOKEN }}
       - name: Publish commit image
         run: |
           docker build -t "$IMAGE:$GITHUB_SHA" .

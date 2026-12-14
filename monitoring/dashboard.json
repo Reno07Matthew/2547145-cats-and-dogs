@@ -1,0 +1,96 @@
+{
+  "title": "Cats vs Dogs availability",
+  "uid": "pets-health",
+  "schemaVersion": 39,
+  "time": {
+    "from": "now-5m",
+    "to": "now"
+  },
+  "refresh": "5s",
+  "panels": [
+    {
+      "id": 1,
+      "title": "Application availability",
+      "type": "timeseries",
+      "datasource": {
+        "type": "prometheus",
+        "uid": "pets-prom"
+      },
+      "targets": [
+        {
+          "expr": "probe_success{job=\"pets-http\"}",
+          "refId": "A",
+          "legendFormat": "Application availability"
+        }
+      ],
+      "gridPos": {
+        "x": 0,
+        "y": 0,
+        "w": 24,
+        "h": 7
+      },
+      "fieldConfig": {
+        "defaults": {
+          "unit": "percentunit"
+        },
+        "overrides": []
+      }
+    },
+    {
+      "id": 2,
+      "title": "Probe duration",
+      "type": "timeseries",
+      "datasource": {
+        "type": "prometheus",
+        "uid": "pets-prom"
+      },
+      "targets": [
+        {
+          "expr": "probe_duration_seconds{job=\"pets-http\"}",
+          "refId": "A",
+          "legendFormat": "Probe duration"
+        }
+      ],
+      "gridPos": {
+        "x": 0,
+        "y": 7,
+        "w": 24,
+        "h": 7
+      },
+      "fieldConfig": {
+        "defaults": {
+          "unit": "s"
+        },
+        "overrides": []
+      }
+    },
+    {
+      "id": 3,
+      "title": "HTTP response status",
+      "type": "timeseries",
+      "datasource": {
+        "type": "prometheus",
+        "uid": "pets-prom"
+      },
+      "targets": [
+        {
+          "expr": "probe_http_status_code{job=\"pets-http\"}",
+          "refId": "A",
+          "legendFormat": "HTTP response status"
+        }
+      ],
+      "gridPos": {
+        "x": 0,
+        "y": 14,
+        "w": 24,
+        "h": 7
+      },
+      "fieldConfig": {
+        "defaults": {
+          "unit": "short"
+        },
+        "overrides": []
+      }
+    }
+  ]
+}
