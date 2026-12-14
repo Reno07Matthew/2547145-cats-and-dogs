@@ -1,0 +1,31 @@
+apiVersion: apps/v1
+kind: Deployment
+metadata:
+  name: pets
+spec:
+  replicas: 2
+  strategy:
+    rollingUpdate: {maxUnavailable: 0, maxSurge: 1}
+  selector:
+    matchLabels: {app: pets}
+  template:
+    metadata:
+      labels: {app: pets}
+    spec:
+      containers:
+        - name: web
+          image: cats-dogs:1.0.0
+          imagePullPolicy: IfNotPresent
+          ports: [{containerPort: 3000}]
+          readinessProbe:
+            httpGet: {path: /health, port: 3000}
+          envFrom:
+            - configMapRef: {name: pets-config}
+          resources:
+            requests: {cpu: 50m, memory: 32Mi}
+            limits: {cpu: 250m, memory: 128Mi}
+          volumeMounts:
+            - {name: database, mountPath: /run/secrets/database, readOnly: true}
+      volumes:
+        - name: database
+          secret: {secretName: pets-db}

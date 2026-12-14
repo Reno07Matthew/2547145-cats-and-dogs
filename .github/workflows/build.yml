@@ -12,3 +12,36 @@ jobs:
       - run: npm run build
       - run: npm test
       - run: docker build -t cats-dogs:test .
+  publish-and-deploy:
+    needs: build
+    if: github.event_name == 'push' && github.ref == 'refs/heads/main'
+    runs-on: ubuntu-latest
+    permissions:
+      contents: read
+      packages: write
+    env:
+      IMAGE: ghcr.io/reno07matthew/mca523-devops-cats-dogs
+    steps:
+      - uses: actions/checkout@v4
+      - uses: docker/login-action@v3
+        with:
+          registry: ghcr.io
+          username: ${{ github.actor }}
+          password: ${{ secrets.GITHUB_TOKEN }}
+      - name: Publish commit image
+        run: |
+          docker build -t "$IMAGE:$GITHUB_SHA" .
+          docker push "$IMAGE:$GITHUB_SHA"
+      - uses: helm/kind-action@v1
+        with:
+          cluster_name: ete-ci
+      - name: Deploy and verify
+        run: |
+          docker pull "$IMAGE:$GITHUB_SHA"
+          kind load docker-image --name ete-ci "$IMAGE:$GITHUB_SHA"
+          kubectl apply -f k8s/configmap.yaml -f k8s/secret.yaml -f k8s/service.yaml
+          kubectl set image --local -f k8s/deployment.yaml "web=$IMAGE:$GITHUB_SHA" -o yaml | kubectl apply -f -
+          kubectl rollout status deployment/pets --timeout=120s
+          kubectl get deployments,pods -o wide
+          kubectl port-forward svc/pets 8090:80 >/tmp/pets-forward.log 2>&1 &
+          curl --retry 10 --retry-connrefused -fsS http://localhost:8090/version
