@@ -1,2 +1,2 @@
 replicas: 2
-image: cats-dogs:1.2.0
+image: rrmmatt07/mca523-cats-dogs:1.2.1
