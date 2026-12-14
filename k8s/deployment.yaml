@@ -14,7 +14,7 @@ spec:
     spec:
       containers:
         - name: web
-          image: cats-dogs:1.0.0
+          image: cats-dogs:1.2.0
           imagePullPolicy: IfNotPresent
           ports: [{containerPort: 3000}]
           readinessProbe:

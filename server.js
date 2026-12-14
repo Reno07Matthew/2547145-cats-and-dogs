@@ -1,11 +1,17 @@
 const http = require('node:http')
-const page = '<!doctype html><html lang="en"><meta charset="utf-8"><title>Cats vs Dogs</title><main><h1>Cats vs Dogs</h1><p>Choose your favourite companion.</p><a href="/cats">Cats</a> · <a href="/dogs">Dogs</a></main></html>'
+const {readFileSync} = require('node:fs')
+const path = require('node:path')
+const poll = require('./poll')
+const assets = new Map(Object.entries({'/':'index.html','/style.css':'style.css','/poll.js':'poll.js','/cat.jpg':'cat.jpg','/dog.jpg':'dog.jpg'}).map(([url,file]) => [url, {data:readFileSync(path.join(__dirname,'public',file)),type:{'.html':'text/html','.css':'text/css','.js':'application/javascript','.jpg':'image/jpeg'}[path.extname(file)]}]))
 function handler(req, res) {
-  if (req.url === '/version') return res.end(process.env.APP_VERSION || '1.1.0')
+  if (req.url === '/version') return res.end(process.env.APP_VERSION || '1.2.0')
   if (req.url === '/health') return res.end('ok')
-  if (req.url === '/') {
-    res.setHeader('Content-Type', 'text/html; charset=utf-8')
-    return res.end(page)
+  if ((req.method === 'GET' && req.url === '/api/poll') ||
+      (req.method === 'POST' && ['/api/vote/cats','/api/vote/dogs'].includes(req.url))) return poll(req,res)
+  const asset = assets.get(req.url)
+  if (asset) {
+    res.setHeader('Content-Type',asset.type)
+    return res.end(asset.data)
   }
   if (['/cats', '/dogs'].includes(req.url)) return res.end('You chose ' + req.url.slice(1))
   res.writeHead(404)

@@ -37,9 +37,14 @@ jobs:
         run: |
           docker pull "$IMAGE:$GITHUB_SHA"
           kind load docker-image --name ete-ci "$IMAGE:$GITHUB_SHA"
+          kubectl apply -f k8s/mongodb.yaml
+          kubectl rollout status statefulset/pets-mongo --timeout=240s
           kubectl apply -f k8s/configmap.yaml -f k8s/secret.yaml -f k8s/service.yaml
           kubectl set image --local -f k8s/deployment.yaml "web=$IMAGE:$GITHUB_SHA" -o yaml | kubectl apply -f -
           kubectl rollout status deployment/pets --timeout=120s
           kubectl get deployments,pods -o wide
           kubectl port-forward svc/pets 8090:80 >/tmp/pets-forward.log 2>&1 &
           curl --retry 10 --retry-connrefused -fsS http://localhost:8090/version
+          curl -fsS http://localhost:8090/api/poll | jq -e ".cats == 0 and .dogs == 0"
+          curl -fsS -c /tmp/ballot -X POST http://localhost:8090/api/vote/cats | jq -e ".cats == 1"
+          curl -fsS -b /tmp/ballot -X POST http://localhost:8090/api/vote/dogs | jq -e ".cats == 0 and .dogs == 1"
