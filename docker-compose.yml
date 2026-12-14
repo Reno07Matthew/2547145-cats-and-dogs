@@ -1,0 +1,16 @@
+services:
+  app:
+    build: .
+    ports: ["127.0.0.1:8300:3000"]
+    environment:
+      MONGO_URL: mongodb://mongo:27017/pets
+    networks: [pets]
+    depends_on: [mongo]
+  mongo:
+    image: mongo:7
+    volumes: [votes:/data/db]
+    networks: [pets]
+networks:
+  pets: {}
+volumes:
+  votes: {}
